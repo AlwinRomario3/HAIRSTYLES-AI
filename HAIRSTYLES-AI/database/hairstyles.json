@@ -1,0 +1,134 @@
+
+{
+  "hairstyles": [
+    {
+      "name": "Simple Hair Style",
+      "category": "Simple",
+      "image": "images/hairstyles/other/Simple_Hair_Style.png",
+      "video": "https://www.youtube.com/embed/EJXAQZooQnA"
+    },
+    {
+      "name": "Puff Hair Style",
+      "category": "Puff",
+      "image": "images/hairstyles/other/Puff_Hair_Style.png",
+      "video": "https://www.youtube.com/embed/d4w1_pXLrrE"
+    },
+    {
+      "name": "Layer Hair Style",
+      "category": "Layer",
+      "image": "images/hairstyles/waves/Layer_Hair_Style.png"
+    },
+    {
+      "name": "Curls Hair Style",
+      "category": "Curls",
+      "image": "images/hairstyles/waves/Curls_Hair_Style.png"
+    },
+    {
+      "name": "Beach Waves",
+      "category": "Waves",
+      "image": "images/hairstyles/waves/Beach_Waves.png"
+    },
+    {
+      "name": "High Ponytail",
+      "category": "Ponytail",
+      "image": "images/hairstyles/ponytails/High_Ponytail.png",
+      "video": "https://www.youtube.com/embed/PIfT6xvzCEA"
+    },
+    {
+      "name": "Low Ponytail",
+      "category": "Ponytail",
+      "image": "images/hairstyles/ponytails/Low_Ponytail.png",
+      "video": "https://www.youtube.com/embed/3WX93v8oymE"
+    },
+    {
+      "name": "Side Braid",
+      "category": "Braid",
+      "image": "images/hairstyles/braids/Side_Braid.png",
+      "video": "https://www.youtube.com/embed/I3dlSdAg3Zc"
+    },
+    {
+      "name": "French Braid",
+      "category": "Braid",
+      "image": "images/hairstyles/braids/French_Braid.png",
+      "video": "https://www.youtube.com/embed/7yDEqP6FsQs"
+    },
+    {
+      "name": "Fishtail Braid",
+      "category": "Braid",
+      "image": "images/hairstyles/braids/Fishtail_Braid.png",
+      "video": "https://www.youtube.com/embed/dLN2jvPITE0"
+    },
+    {
+      "name": "Waterfall Braid",
+      "category": "Braid",
+      "image": "images/hairstyles/braids/Waterfall_Braid.png",
+      "video": "https://www.youtube.com/embed/vz20QLxqyTY"
+    },
+    {
+      "name": "Dutch Braid",
+      "category": "Braid",
+      "image": "images/hairstyles/braids/Dutch_Braid.png",
+      "video": "https://www.youtube.com/embed/gLbhvPBbdJQ"
+    },
+    {
+      "name": "Messy Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Messy_Bun.png",
+      "video": "https://www.youtube.com/embed/jvUlh08m0oM"
+    },
+    {
+      "name": "Sleek Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Sleek_Bun.png",
+      "video": "https://www.youtube.com/embed/5b-oGGpieTc"
+    },
+    {
+      "name": "Low Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Low_Bun.png",
+      "video": "https://www.youtube.com/embed/7Kp7nq0TBCM"
+    },
+    {
+      "name": "Braided Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Braided_Bun.png",
+      "video": "https://www.youtube.com/embed/Rn3eLrZ69Tw"
+    },
+    {
+      "name": "Twisted Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Twisted_Bun.png",
+      "video": "https://www.youtube.com/embed/F68_W2QxUbs"
+    },
+    {
+      "name": "Sock Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Sock_Bun.png",
+      "video": "https://www.youtube.com/embed/KDNbeyHs4-Q"
+    },
+    {
+      "name": "Rose Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Rose_Bun.png",
+      "video": "https://www.youtube.com/embed/A-8qvy3bkU0"
+    },
+    {
+      "name": "Clutcher Bun",
+      "category": "Bun",
+      "image": "images/hairstyles/buns/Clutcher_Bun.png",
+      "video": "https://www.youtube.com/embed/TPJuH7qyZ7I"
+    },
+    {
+      "name": "Half Up Half Down",
+      "category": "Half Up",
+      "image": "images/hairstyles/other/Half_Up_Half_Down.png",
+      "video": "https://www.youtube.com/embed/3q9wo3kjU60"
+    },
+    {
+      "name": "Half Bun",
+      "category": "Half Up",
+      "image": "images/hairstyles/other/Half_Bun.png",
+      "video": "https://www.youtube.com/embed/3WkrcSZQ3iM"
+    }
+  ]
+}

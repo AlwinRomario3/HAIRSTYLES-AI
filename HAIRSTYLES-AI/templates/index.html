@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HairFit AI - Your Beauty Advisor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ffe1f0, #e8ddff, #dff4ff);
+            color: #49354f;
+        }
+
+        header {
+            padding: 22px;
+            background: white;
+            color: #d77bb5;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 5px 20px #c8b5d5;
+            text-align: center;
+        }
+
+        h1 {
+            color: #b65b99;
+        }
+
+        h2 {
+            color: #bd72aa;
+        }
+
+        .camera-box {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin: 20px auto;
+        }
+
+        video {
+            width: 100%;
+            display: block;
+            border-radius: 20px;
+            background: #eee;
+            transform: scaleX(-1);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+            pointer-events: none;
+        }
+
+        button {
+            background: #d77bb5;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        button:hover {
+            background: #b65b99;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff4fa;
+            border-radius: 20px;
+        }
+
+        #faceShape {
+            font-size: 22px;
+            font-weight: bold;
+            color: #bd5c9c;
+        }
+
+        #hairstyleList {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .hairstyle-card {
+            padding: 15px;
+            background: white;
+            border: 1px solid #f2cce3;
+            border-radius: 16px;
+            box-shadow: 0 3px 10px #ead9e8;
+            overflow: hidden;
+        }
+
+        .hairstyle-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 15px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .hairstyle-card h3 {
+            color: #b65b99;
+            margin: 10px 0;
+        }
+
+        .hairstyle-card p {
+            color: #795c7d;
+            margin: 5px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #795c7d;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+                padding: 18px;
+            }
+
+            header {
+                font-size: 23px;
+            }
+
+            .hairstyle-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        💗 HairFit AI
+    </header>
+
+    <main class="container">
+
+        <h1>Your AI Beauty Advisor</h1>
+
+        <p>
+            Discover beautiful hairstyles that complement
+            your face shape.
+        </p>
+
+        <h2>Live Face Detection</h2>
+
+        <div class="camera-box">
+
+            <video id="camera" autoplay playsinline muted></video>
+
+            <canvas id="faceCanvas"></canvas>
+
+        </div>
+
+        <button onclick="startCamera()">
+            Start Camera
+        </button>
+
+        <button onclick="stopCamera()">
+            Stop Camera
+        </button>
+
+        <p id="status">
+            Your AI camera is ready.
+        </p>
+
+        <section id="faceShapeResult" class="result-section">
+
+            <h2>Your Face Shape</h2>
+
+            <p id="faceShape">
+                Waiting for face analysis...
+            </p>
+
+        </section>
+
+        <section id="recommendations" class="result-section">
+
+            <h2>Hairstyles Recommended For You 💗</h2>
+
+            <p>
+                Hairstyles selected according to your estimated face shape.
+            </p>
+
+            <div id="hairstyleList">
+
+                <p>
+                    Start your camera to discover your hairstyles.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Made with 💗 by HairFit AI
+    </footer>
+
+    <script type="module" src="/static/js/face_detection.js"></script>
+
+</body>
+
+</html>
