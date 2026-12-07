@@ -1,4 +1,3 @@
-
 import {
     FaceLandmarker,
     FilesetResolver
@@ -14,14 +13,13 @@ let shapeHistory = [];
 
 const video = document.getElementById("camera");
 const canvas = document.getElementById("faceCanvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 
 const status = document.getElementById("status");
 const faceShape = document.getElementById("faceShape");
 const hairstyleList = document.getElementById("hairstyleList");
 
 
-// LOAD AI MODEL
 async function loadFaceModel() {
     status.textContent = "Loading AI model...";
 
@@ -45,19 +43,39 @@ async function loadFaceModel() {
 }
 
 
-// GET FACE MEASUREMENTS
+// Calculate facial measurements
 function getFaceMeasurements(points) {
+
+    if (!points || points.length < 455) {
+        return null;
+    }
+
     const width = (a, b) =>
         Math.abs(points[a].x - points[b].x) * video.videoWidth;
 
-    const length =
-        Math.abs(points[10].y - points[152].y) * video.videoHeight;
+    // Face length using both X and Y coordinates
+    const dx =
+        (points[10].x - points[152].x) * video.videoWidth;
+
+    const dy =
+        (points[10].y - points[152].y) * video.videoHeight;
+
+    const length = Math.sqrt(dx * dx + dy * dy);
 
     const forehead = width(103, 332);
     const cheeks = width(234, 454);
     const jaw = width(172, 397);
 
-    if (!length || !forehead || !cheeks || !jaw) {
+    if (
+        !Number.isFinite(length) ||
+        !Number.isFinite(forehead) ||
+        !Number.isFinite(cheeks) ||
+        !Number.isFinite(jaw) ||
+        length <= 0 ||
+        forehead <= 0 ||
+        cheeks <= 0 ||
+        jaw <= 0
+    ) {
         return null;
     }
 
@@ -69,8 +87,9 @@ function getFaceMeasurements(points) {
 }
 
 
-// CHECK WHETHER FACE IS FACING CAMERA
+// Check whether face is approximately facing the camera
 function isFaceFacingCamera(points) {
+
     const nose = points[1];
     const leftCheek = points[234];
     const rightCheek = points[454];
@@ -101,9 +120,14 @@ function isFaceFacingCamera(points) {
 }
 
 
-// AVERAGE MEASUREMENTS
+// Average recent measurements
 function averageMeasurements(history) {
+
     const total = history.length;
+
+    if (total === 0) {
+        return null;
+    }
 
     return {
         lengthRatio:
@@ -124,84 +148,56 @@ function averageMeasurements(history) {
 }
 
 
-// ESTIMATE FACE SHAPE
+// ------------------------------------------------------------------
+// FACE SHAPE CLASSIFIER (nearest-match, so it never gets stuck on one shape)
+// These are STARTING values. Open the browser console (F12), test faces
+// whose shape you know, read the logged "Face measurements", and adjust
+// the numbers below until the results are right.
+// ------------------------------------------------------------------
+const SHAPES = {
+    Oval:    { length: 1.42, forehead: 0.74, jaw: 0.76 },
+    Round:   { length: 1.25, forehead: 0.76, jaw: 0.82 },
+    Square:  { length: 1.30, forehead: 0.77, jaw: 0.86 },
+    Oblong:  { length: 1.60, forehead: 0.74, jaw: 0.78 },
+    Heart:   { length: 1.40, forehead: 0.80, jaw: 0.66 },
+    Diamond: { length: 1.40, forehead: 0.68, jaw: 0.68 }
+};
+
 function estimateFaceShape(m) {
-    const {
-        lengthRatio: length,
-        foreheadRatio: forehead,
-        jawRatio: jaw
-    } = m;
 
-    const widthDifference = Math.abs(forehead - jaw);
-
-    console.log("Face measurements:", {
-        length: length.toFixed(3),
-        forehead: forehead.toFixed(3),
-        jaw: jaw.toFixed(3)
-    });
-
-    // Oblong
-    if (length >= 1.55) {
-        return "Oblong";
-    }
-
-    // Heart
+console.log("Face measurements:", JSON.stringify(m));
     if (
-        forehead >= 0.88 &&
-        jaw <= 0.82 &&
-        forehead - jaw >= 0.10
+        !m ||
+        !Number.isFinite(m.lengthRatio) ||
+        !Number.isFinite(m.foreheadRatio) ||
+        !Number.isFinite(m.jawRatio)
     ) {
-        return "Heart";
+        return "Uncertain";
     }
 
-    // Square
-    if (
-        length >= 1.25 &&
-        length < 1.43 &&
-        forehead >= 0.88 &&
-        jaw >= 0.88 &&
-        widthDifference <= 0.10
-    ) {
-        return "Square";
+    let bestShape = "Uncertain";
+    let bestScore = Infinity;
+
+    for (const [name, p] of Object.entries(SHAPES)) {
+
+        const score =
+            Math.abs(m.lengthRatio - p.length) * 1.5 +
+            Math.abs(m.foreheadRatio - p.forehead) * 2 +
+            Math.abs(m.jawRatio - p.jaw) * 2;
+
+        if (score < bestScore) {
+            bestScore = score;
+            bestShape = name;
+        }
     }
 
-    // Round
-    if (
-        length < 1.30 &&
-        forehead >= 0.84 &&
-        jaw >= 0.82
-    ) {
-        return "Round";
-    }
-
-    // Diamond
-    if (
-        forehead <= 0.82 &&
-        jaw <= 0.82 &&
-        widthDifference <= 0.12 &&
-        length >= 1.30 &&
-        length < 1.55
-    ) {
-        return "Diamond";
-    }
-
-    // Oval
-    if (
-        length >= 1.30 &&
-        length < 1.55 &&
-        forehead >= 0.82 &&
-        forehead <= 1.00 &&
-        jaw >= 0.80
-    ) {
-        return "Oval";
-    }
-
-    return "Uncertain";
+    return bestShape;
 }
 
 
-// STABILISE FACE SHAPE
+// Stabilise result using recent frames
 function getStableShape(shape) {
+
     shapeHistory.push(shape);
 
     if (shapeHistory.length > 15) {
@@ -232,9 +228,12 @@ function getStableShape(shape) {
 }
 
 
-// LOAD HAIRSTYLE RECOMMENDATIONS
+// Load hairstyle recommendations and pictures
 async function loadRecommendations(shape) {
-    if (shape === lastRequestedShape) return;
+
+    if (shape === lastRequestedShape) {
+        return;
+    }
 
     lastRequestedShape = shape;
 
@@ -242,6 +241,7 @@ async function loadRecommendations(shape) {
         "<p>Finding hairstyles for you... 💗</p>";
 
     try {
+
         const response = await fetch(
             `/api/recommendations/${encodeURIComponent(shape)}`
         );
@@ -254,35 +254,47 @@ async function loadRecommendations(shape) {
 
         hairstyleList.replaceChildren();
 
-        if (!data.hairstyles.length) {
+        if (!Array.isArray(data.hairstyles) || data.hairstyles.length === 0) {
             hairstyleList.textContent =
                 "No recommendations available.";
             return;
         }
 
         data.hairstyles.forEach(style => {
+
             const card = document.createElement("div");
             card.className = "hairstyle-card";
 
-            // HAIRSTYLE IMAGE
             const image = document.createElement("img");
 
-            image.src = `/static/${style.image}`;
+            // Build a clean image path whatever format the backend sends
+            // ("images/a.jpg", "/images/a.jpg" or "static/images/a.jpg")
+            let imagePath = String(style.image || "")
+                .replace(/^\/+/, "")
+                .replace(/^static\//, "");
+
+            image.src = `/static/${imagePath}`;
             image.alt = style.name;
             image.className = "hairstyle-image";
 
+            // Show a visible message (instead of hiding) when an image is missing
             image.onerror = function () {
-                this.alt = "Image not available";
-                this.style.display = "none";
 
                 console.error("Image not found:", this.src);
+
+                const missing = document.createElement("div");
+                missing.className = "hairstyle-image-missing";
+                missing.textContent = "Image not found: " + imagePath;
+                missing.style.cssText =
+                    "padding:20px;text-align:center;background:#ffe3f1;" +
+                    "color:#a0245f;border-radius:12px;font-size:14px;";
+
+                this.replaceWith(missing);
             };
 
-            // HAIRSTYLE NAME
             const title = document.createElement("h3");
             title.textContent = style.name;
 
-            // CATEGORY
             const category = document.createElement("p");
             category.textContent = style.category;
 
@@ -290,25 +302,23 @@ async function loadRecommendations(shape) {
             card.appendChild(title);
             card.appendChild(category);
 
-            // YOUTUBE TUTORIAL
             if (style.video) {
-                const button = document.createElement("button");
 
+                const button = document.createElement("button");
                 button.textContent = "▶ Watch Tutorial";
                 button.className = "tutorial-button";
 
                 button.onclick = function () {
+
                     let player = card.querySelector(".tutorial-video");
 
                     if (player) {
                         player.remove();
-
                         button.textContent = "▶ Watch Tutorial";
                         return;
                     }
 
                     player = document.createElement("iframe");
-
                     player.className = "tutorial-video";
                     player.src = style.video + "?autoplay=1";
                     player.title = style.name + " Tutorial";
@@ -332,6 +342,7 @@ async function loadRecommendations(shape) {
         });
 
     } catch (error) {
+
         console.error(error);
 
         hairstyleList.textContent =
@@ -342,9 +353,15 @@ async function loadRecommendations(shape) {
 }
 
 
-// START CAMERA
+// Start camera
 async function startCamera() {
+
     try {
+
+        if (!video || !canvas || !ctx || !status || !faceShape || !hairstyleList) {
+            throw new Error("Required HTML elements are missing.");
+        }
+
         if (cameraStream) {
             stopCamera();
         }
@@ -362,6 +379,11 @@ async function startCamera() {
 
         video.srcObject = cameraStream;
 
+        await new Promise((resolve, reject) => {
+            video.onloadedmetadata = resolve;
+            video.onerror = reject;
+        });
+
         await video.play();
 
         measurementHistory = [];
@@ -374,6 +396,7 @@ async function startCamera() {
         detectFace();
 
     } catch (error) {
+
         console.error(error);
 
         status.textContent =
@@ -382,9 +405,15 @@ async function startCamera() {
 }
 
 
-// DETECT FACE
+// Detect face
 function detectFace() {
-    if (!faceLandmarker || video.readyState < 2) {
+
+    if (
+        !faceLandmarker ||
+        !video ||
+        video.readyState < 2 ||
+        !video.videoWidth
+    ) {
         animationFrame = requestAnimationFrame(detectFace);
         return;
     }
@@ -394,97 +423,127 @@ function detectFace() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const results = faceLandmarker.detectForVideo(
-        video,
-        performance.now()
-    );
+    try {
 
-    if (results.faceLandmarks.length > 0) {
-        const points = results.faceLandmarks[0];
+        const results = faceLandmarker.detectForVideo(
+            video,
+            performance.now()
+        );
 
-        // DRAW PINK FACE LANDMARKS
-        for (const point of points) {
-            ctx.beginPath();
+        if (results.faceLandmarks.length > 0) {
 
-            ctx.arc(
-                point.x * canvas.width,
-                point.y * canvas.height,
-                1.5,
-                0,
-                2 * Math.PI
-            );
+            const points = results.faceLandmarks[0];
 
-            ctx.fillStyle = "#ff4fa3";
-            ctx.fill();
-        }
+            // Draw facial landmarks
+            for (const point of points) {
 
-        // CHECK HEAD POSITION
-        if (!isFaceFacingCamera(points)) {
+                ctx.beginPath();
+
+                ctx.arc(
+                    point.x * canvas.width,
+                    point.y * canvas.height,
+                    1.5,
+                    0,
+                    2 * Math.PI
+                );
+
+                ctx.fillStyle = "#ff4fa3";
+                ctx.fill();
+            }
+
+            // Check head position
+            if (!isFaceFacingCamera(points)) {
+
+                measurementHistory = [];
+                shapeHistory = [];
+                lastRequestedShape = "";
+
+                faceShape.textContent =
+                    "Please look straight at the camera.";
+
+                status.textContent =
+                    "Adjust your head position...";
+
+            } else {
+
+                status.textContent =
+                    "Face detected successfully! 💗";
+
+                const measurements =
+                    getFaceMeasurements(points);
+
+                if (measurements) {
+
+                    measurementHistory.push(measurements);
+
+                    if (measurementHistory.length > 10) {
+                        measurementHistory.shift();
+                    }
+
+                    if (measurementHistory.length === 10) {
+
+                        const averaged =
+                            averageMeasurements(measurementHistory);
+
+                        const estimated =
+                            estimateFaceShape(averaged);
+
+                        const stableShape =
+                            getStableShape(estimated);
+
+                        if (stableShape === "Uncertain") {
+
+                            faceShape.textContent =
+                                "Analysing your face... Please wait.";
+
+                        } else {
+
+                            faceShape.textContent =
+                                "Estimated face shape: " + stableShape;
+
+                            loadRecommendations(stableShape);
+                        }
+                    }
+
+                } else {
+
+                    measurementHistory = [];
+                    shapeHistory = [];
+                    lastRequestedShape = "";
+
+                    faceShape.textContent =
+                        "Unable to measure face. Adjust your position.";
+                }
+            }
+
+        } else {
+
+            status.textContent =
+                "Please position your face inside the camera.";
+
+            faceShape.textContent =
+                "Waiting for face analysis...";
+
             measurementHistory = [];
             shapeHistory = [];
             lastRequestedShape = "";
-
-            faceShape.textContent =
-                "Please look straight at the camera.";
-
-            status.textContent =
-                "Adjust your head position...";
-
-        } else {
-            const measurements = getFaceMeasurements(points);
-
-            if (measurements) {
-                measurementHistory.push(measurements);
-
-                if (measurementHistory.length > 10) {
-                    measurementHistory.shift();
-                }
-
-                if (measurementHistory.length === 10) {
-                    const averaged =
-                        averageMeasurements(measurementHistory);
-
-                    const estimated =
-                        estimateFaceShape(averaged);
-
-                    const stableShape =
-                        getStableShape(estimated);
-
-                    if (stableShape === "Uncertain") {
-                        faceShape.textContent =
-                            "Analysing your face... Please wait.";
-
-                    } else {
-                        faceShape.textContent =
-                            "Estimated face shape: " + stableShape;
-
-                        loadRecommendations(stableShape);
-                    }
-                }
-            }
         }
 
+    } catch (error) {
+
+        console.error("Face detection error:", error);
+
         status.textContent =
-            "Face detected successfully! 💗";
-
-    } else {
-        status.textContent =
-            "Please position your face inside the camera.";
-
-        faceShape.textContent =
-            "Waiting for face analysis...";
-
-        measurementHistory = [];
-        shapeHistory = [];
-        lastRequestedShape = "";
+            "Face detection error. Please restart the camera.";
     }
 
     animationFrame = requestAnimationFrame(detectFace);
 }
 
 
-// STOP CAMERA
+// Stop camera
 function stopCamera() {
+
     if (animationFrame) {
         cancelAnimationFrame(animationFrame);
         animationFrame = null;
@@ -495,24 +554,33 @@ function stopCamera() {
         cameraStream = null;
     }
 
-    video.srcObject = null;
+    if (video) {
+        video.srcObject = null;
+    }
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (ctx && canvas) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
 
     measurementHistory = [];
     shapeHistory = [];
     lastRequestedShape = "";
 
-    status.textContent = "Camera stopped.";
+    if (status) {
+        status.textContent = "Camera stopped.";
+    }
 
-    faceShape.textContent =
-        "Waiting for face analysis...";
+    if (faceShape) {
+        faceShape.textContent =
+            "Waiting for face analysis...";
+    }
 
-    hairstyleList.innerHTML =
-        "<p>Start your camera to discover your hairstyles.</p>";
+    if (hairstyleList) {
+        hairstyleList.innerHTML =
+            "<p>Start your camera to discover your hairstyles.</p>";
+    }
 }
 
 
-// MAKE CAMERA BUTTONS AVAILABLE TO HTML
 window.startCamera = startCamera;
 window.stopCamera = stopCamera;
