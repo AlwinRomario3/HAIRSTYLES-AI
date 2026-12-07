@@ -10,7 +10,7 @@
     {
       "name": "Puff Hair Style",
       "category": "Puff",
-      "image": "images/hairstyles/other/Puff_Hair_Style.png",
+      "image": "images/hairstyles/other/puff_hair_style.png",
       "video": "https://www.youtube.com/embed/d4w1_pXLrrE"
     },
     {
@@ -31,103 +31,103 @@
     {
       "name": "High Ponytail",
       "category": "Ponytail",
-      "image": "images/hairstyles/ponytails/High_Ponytail.png",
+      "image": "images/hairstyles/ponytails/high_ponytail.png",
       "video": "https://www.youtube.com/embed/PIfT6xvzCEA"
     },
     {
       "name": "Low Ponytail",
       "category": "Ponytail",
-      "image": "images/hairstyles/ponytails/Low_Ponytail.png",
+      "image": "images/hairstyles/ponytails/low_ponytail.png",
       "video": "https://www.youtube.com/embed/3WX93v8oymE"
     },
     {
       "name": "Side Braid",
       "category": "Braid",
-      "image": "images/hairstyles/braids/Side_Braid.png",
+      "image": "images/hairstyles/braids/side_braid.png",
       "video": "https://www.youtube.com/embed/I3dlSdAg3Zc"
     },
     {
       "name": "French Braid",
       "category": "Braid",
-      "image": "images/hairstyles/braids/French_Braid.png",
+      "image": "images/hairstyles/braids/french_braid.png",
       "video": "https://www.youtube.com/embed/7yDEqP6FsQs"
     },
     {
       "name": "Fishtail Braid",
       "category": "Braid",
-      "image": "images/hairstyles/braids/Fishtail_Braid.png",
+      "image": "images/hairstyles/braids/fishtail_braid.png",
       "video": "https://www.youtube.com/embed/dLN2jvPITE0"
     },
     {
       "name": "Waterfall Braid",
       "category": "Braid",
-      "image": "images/hairstyles/braids/Waterfall_Braid.png",
+      "image": "images/hairstyles/braids/waterfall_braid.png",
       "video": "https://www.youtube.com/embed/vz20QLxqyTY"
     },
     {
       "name": "Dutch Braid",
       "category": "Braid",
-      "image": "images/hairstyles/braids/Dutch_Braid.png",
+      "image": "images/hairstyles/braids/dutch_braid.png",
       "video": "https://www.youtube.com/embed/gLbhvPBbdJQ"
     },
     {
       "name": "Messy Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Messy_Bun.png",
+      "image": "images/hairstyles/buns/messy_bun.png",
       "video": "https://www.youtube.com/embed/jvUlh08m0oM"
     },
     {
       "name": "Sleek Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Sleek_Bun.png",
+      "image": "images/hairstyles/buns/sleek_bun.png",
       "video": "https://www.youtube.com/embed/5b-oGGpieTc"
     },
     {
       "name": "Low Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Low_Bun.png",
+      "image": "images/hairstyles/buns/low_bun.png",
       "video": "https://www.youtube.com/embed/7Kp7nq0TBCM"
     },
     {
       "name": "Braided Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Braided_Bun.png",
+      "image": "images/hairstyles/buns/braided_bun.png",
       "video": "https://www.youtube.com/embed/Rn3eLrZ69Tw"
     },
     {
       "name": "Twisted Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Twisted_Bun.png",
+      "image": "images/hairstyles/buns/twisted_bun.png",
       "video": "https://www.youtube.com/embed/F68_W2QxUbs"
     },
     {
       "name": "Sock Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Sock_Bun.png",
+      "image": "images/hairstyles/buns/sock_bun.png",
       "video": "https://www.youtube.com/embed/KDNbeyHs4-Q"
     },
     {
       "name": "Rose Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Rose_Bun.png",
+      "image": "images/hairstyles/buns/rose_bun.png",
       "video": "https://www.youtube.com/embed/A-8qvy3bkU0"
     },
     {
       "name": "Clutcher Bun",
       "category": "Bun",
-      "image": "images/hairstyles/buns/Clutcher_Bun.png",
+      "image": "images/hairstyles/buns/clutcher_bun.png",
       "video": "https://www.youtube.com/embed/TPJuH7qyZ7I"
     },
     {
       "name": "Half Up Half Down",
       "category": "Half Up",
-      "image": "images/hairstyles/other/Half_Up_Half_Down.png",
+      "image": "images/hairstyles/other/half_up_half_down.png",
       "video": "https://www.youtube.com/embed/3q9wo3kjU60"
     },
     {
       "name": "Half Bun",
       "category": "Half Up",
-      "image": "images/hairstyles/other/Half_Bun.png",
+      "image": "images/hairstyles/other/half_bun.png",
       "video": "https://www.youtube.com/embed/3WkrcSZQ3iM"
     }
   ]
